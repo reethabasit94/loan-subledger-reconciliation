@@ -1,0 +1,22 @@
+version: 2
+
+sources:
+  - name: servicing
+    description: Servicer extracts merged by `loanrecon load`, and the engine's outputs written by `loanrecon run`.
+    schema: "{{ 'main' if target.type == 'duckdb' else 'RAW' }}"
+    tables:
+      - name: loan_terms
+      - name: events
+        columns:
+          - name: kind
+            tests:
+              - accepted_values:
+                  values: [disbursement, rate_reset, modification, fee, waiver, payment, reversal, charge_off]
+      - name: servicer_balances
+      - name: gl_balances
+      - name: gl_journals
+      - name: expected_balances
+      - name: postings
+      - name: allocations
+      - name: recon_breaks
+      - name: control_breaks

@@ -1,0 +1,19 @@
+# Local: DuckDB file written by `loanrecon run`. Prod: Snowflake, credentials from the environment
+# (key-pair auth; no secrets in this file).
+loanrecon:
+  target: "{{ env_var('LOANRECON_TARGET', 'local') }}"
+  outputs:
+    local:
+      type: duckdb
+      path: "{{ env_var('LOANRECON_DB', '../data/loanrecon.duckdb') }}"
+      threads: 4
+    prod:
+      type: snowflake
+      account: "{{ env_var('SNOWFLAKE_ACCOUNT') }}"
+      user: "{{ env_var('SNOWFLAKE_USER') }}"
+      private_key_path: "{{ env_var('SNOWFLAKE_PRIVATE_KEY_PATH') }}"
+      role: LOANRECON_TRANSFORMER
+      warehouse: LOANRECON_WH
+      database: LENDING
+      schema: RECON
+      threads: 8

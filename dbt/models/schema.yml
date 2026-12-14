@@ -1,0 +1,33 @@
+version: 2
+
+models:
+  - name: dim_loan
+    columns:
+      - name: loan_id
+        tests: [unique, not_null]
+      - name: day_count
+        tests:
+          - accepted_values:
+              values: ["ACT/360", "ACT/365F", "30/360", "30E/360"]
+
+  - name: fct_loan_daily_balance
+    tests:
+      - unique_combination:
+          columns: [loan_id, as_of]
+
+  - name: fct_payment_allocation
+    columns:
+      - name: payment_id
+        tests: [not_null]
+    tests:
+      - expression_is_true:
+          expression: "fees + interest + principal + unapplied + recovery = amount"
+
+  - name: fct_recon_breaks
+    columns:
+      - name: cause
+        tests: [not_null]
+      - name: age_days
+        tests:
+          - expression_is_true_column:
+              expression: ">= 0"
