@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+# servicer extracts and the warehouse: loan-level financial data, never committed
+data/
+*.duckdb
+dbt/target/
+dbt/logs/
+dbt/dbt_packages/
+logs/
+*.log
+.env

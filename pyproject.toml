@@ -1,0 +1,37 @@
+[project]
+name = "loan-subledger-reconciliation"
+version = "0.1.0"
+description = "Event-sourced loan subledger: replay contract terms and servicing events, reconcile to the servicer and the GL, explain every break."
+requires-python = ">=3.11"
+dependencies = [
+    "duckdb>=1.1",
+    "fastapi>=0.115",
+    "uvicorn>=0.30",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6", "httpx>=0.27"]
+dbt = ["dbt-duckdb>=1.9", "dbt-snowflake>=1.9"]
+airflow = ["apache-airflow>=2.9"]
+
+[project.scripts]
+loanrecon = "loanrecon.cli:main"
+
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "tests"]
+
+[tool.ruff]
+line-length = 150
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+ignore = ["B008"]
