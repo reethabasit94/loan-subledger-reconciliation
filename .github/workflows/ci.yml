@@ -1,0 +1,32 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v3
+      - run: uv venv -p ${{ matrix.python }} .venv && uv pip install -p .venv/bin/python -e ".[dev]"
+      - run: .venv/bin/ruff check src tests dags
+      - run: .venv/bin/python -m pytest -q
+
+  dbt:
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v3
+      - run: uv venv -p 3.12 .venv && uv pip install -p .venv/bin/python -e ".[dbt]"
+      - name: build a small warehouse and run every dbt model and test against it
+        run: |
+          .venv/bin/loanrecon simulate --loans 60 --first 2025-03-03 --last 2025-03-07
+          .venv/bin/loanrecon load
+          for d in 03 04 05 06 07; do .venv/bin/loanrecon run 2025-03-$d; done
+          cd dbt && ../.venv/bin/dbt snapshot --profiles-dir . && ../.venv/bin/dbt build --profiles-dir .
